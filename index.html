@@ -157,6 +157,7 @@ dialog.confirm{width:min(440px,calc(100vw - 32px))}
 .workline{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;padding:8px 10px;background:var(--sunk);border-radius:8px}
 .workline .lnk{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:2px 4px;font-size:13px}
 .workline .lnk.del{color:var(--bad)}
+.lnkbtn{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0;font-size:inherit}
 .namechips{display:flex;flex-wrap:wrap;gap:6px}
 .namechips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
 .namechips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -218,6 +219,7 @@ td.num,th.num{text-align:right}
 .legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .prices{display:grid;grid-template-columns:auto repeat(2,minmax(0,160px));gap:10px 16px;align-items:center}
+.prices.p3{grid-template-columns:auto repeat(3,minmax(0,140px))}
 .prices .h{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .inline{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .inline .f{flex:1 1 120px}
@@ -275,6 +277,7 @@ dialog::backdrop{background:rgba(8,14,18,.45)}
   .carrow .cr-model{grid-column:1/3;grid-row:2}
   .carrow .cr-notes{grid-column:1/3;grid-row:3}
   .prices{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+  .prices.p3{grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px}
 }
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 .login{min-height:80vh;display:grid;place-items:center;padding-block:24px}
@@ -331,7 +334,7 @@ dialog::backdrop{background:rgba(8,14,18,.45)}
   <h3>Fyrsta skiptið</h3>
   <ol><li>Skráðu þig inn með sameiginlega netfanginu og lykilorðinu.</li><li>Veldu nafnið þitt þegar spurt er „Hver ert þú?“. Það vistast á símanum.</li><li>Á iPhone: Safari → Deila → <b>Add to Home Screen</b>. Á Android: Chrome → ⋮ → <b>Add to Home screen</b>.</li></ol>
   <h3>Bíll dagsins (Í dag)</h3>
-  <ol><li>Ýttu á <b>Í vinnslu</b> þegar þú byrjar og hakaðu við <b>hver tekur bílinn</b>. Það mega vera fleiri en einn. Klukkan fer af stað.</li><li>Skráðu <b>hvar bíllinn er</b> þegar þú hringir, og hvar <b>lyklarnir</b> eru (hjá eiganda, hjá okkur, skilað).</li><li>Skráðu <b>km við sókn</b> og <b>ástand og tjón</b> áður en þú snertir bílinn.</li><li>Taktu <b>myndir fyrir</b>, sérstaklega af rispum og dældum.</li><li>Hakaðu við <b>gátlistann</b> jafnóðum.</li><li>Taktu <b>myndir eftir</b>, skráðu km við skil og ýttu á <b>Klárt</b>. Þá stoppar klukkan.</li><li>Ýttu á <b>Skilað</b> þegar viðskiptavinurinn er kominn með bílinn.</li></ol>
+  <ol><li>Ýttu á <b>Í vinnslu</b> þegar þú byrjar og hakaðu við <b>hver tekur bílinn</b>. Það mega vera fleiri en einn. Klukkan fer af stað.</li><li>Skráðu <b>hvar bíllinn er</b> þegar þú hringir, og hvar <b>lyklarnir</b> eru (hjá eiganda, hjá okkur, skilað). Merktu <b>Bíllinn er: Kominn til okkar</b> þegar þú sækir hann, þá vita hin að þau þurfa ekki að leita.</li><li>Skráðu <b>km við sókn</b> og <b>ástand og tjón</b> áður en þú snertir bílinn.</li><li>Taktu <b>myndir fyrir</b>, sérstaklega af rispum og dældum.</li><li>Hakaðu við <b>gátlistann</b> jafnóðum.</li><li>Taktu <b>myndir eftir</b>, skráðu km við skil og ýttu á <b>Klárt</b>. Þá stoppar klukkan.</li><li>Ýttu á <b>Skilað</b> þegar viðskiptavinurinn er kominn með bílinn.</li></ol>
   <p>Þurftir þú að hoppa frá? Ýttu á <b>Breyta</b> við tímann og skráðu réttan tíma, eða <b>Eyða</b> ef hann á ekki að teljast með.</p>
   <p>„Fyrri heimsóknir“ neðst á spjaldinu sýnir myndir og tjón frá síðustu skiptum, svo þú sérð hvað var þegar til staðar.</p>
   <h3>Hringja í áskriftir</h3>
@@ -345,12 +348,12 @@ dialog::backdrop{background:rgba(8,14,18,.45)}
 <script>
 (function(){
 const SERVICES={hrad:{name:"Hraðþrif",pickup:false},detail:{name:"Detail þrif",pickup:true},solu:{name:"Söluþrif",pickup:true}};
-const SIZES={small:"Lítill bíll",big:"Stór bíll / jeppi"};
+const SIZES={small:"Lítill bíll",mid:"Jepplingur",big:"Stór bíll / jeppi"};
 const STATUSES={bokad:"Bókað",vinnsla:"Í vinnslu",klart:"Klárt",skilad:"Skilað",afbokad:"Afbókað"};
 const FULL=["Tjöruhreinsir","Sápa og þvottur","Felguhreinsir","Járnhreinsun ef þarf","Spray bón","Dekkjagljái","Rain-X á rúður að utan","Ryksugað 3× og blásið","Föls hreinsuð","Innrétting með innréttingahreinsi","Rúður að innan","Rusl tæmt","Lokaskoðun: ekkert óhreint"];
 const DEFAULTS={
-  prices:{hrad:{small:0,big:0},detail:{small:38700,big:48700},solu:{small:0,big:0}},
-  durations:{hrad:{small:1,big:1.5},detail:{small:3,big:4},solu:{small:4,big:5}},
+  prices:{hrad:{small:0,big:0},detail:{small:38700,mid:43700,big:48700},solu:{small:0,big:0}},
+  durations:{hrad:{small:1,big:1.5},detail:{small:3,mid:3.5,big:4},solu:{small:4,big:5}},
   dayHours:8,
   discounts:{"4":15,"6":10,"8":5},
   extras:[],
@@ -411,8 +414,10 @@ function failMsg(e){
 const live=b=>b.status!=="afbokad";
 /* a car counts as sold once it is finished (or its day has passed); future bookings are only "bókað" */
 const sold=b=>live(b)&&(b.status==="klart"||b.status==="skilad"||b.date<TODAY);
-const priceFor=(svc,size)=>(S.settings.prices[svc]||{})[size]||0;
-const durFor=(svc,size)=>(S.settings.durations[svc]||{})[size]||0;
+/* a jepplingur price/time that was never set sits halfway between small and big */
+const sizeVal=(o,size,r)=>{o=o||{};const v=+o[size];if(size==="mid"&&!(v>0)){const a=+o.small||0,c=+o.big||0;return a||c?r((a+c)/2):0}return v||0};
+const priceFor=(svc,size)=>sizeVal(S.settings.prices[svc],size,n=>Math.round(n/100)*100);
+const durFor=(svc,size)=>sizeVal(S.settings.durations[svc],size,n=>Math.round(n*4)/4);
 const hoursOf=b=>b.hours!=null?+b.hours:durFor(b.service,b.size);
 const dayLoad=d=>S.bookings.filter(b=>b.date===d&&live(b)).reduce((a,b)=>a+hoursOf(b),0);
 const custById=id=>S.customers.find(c=>c.id===id);
@@ -455,7 +460,7 @@ function job(b){
   const ph=k=>photos.filter(p=>p.kind===k).map(p=>`<button type="button" class="thumb" data-act="photo" data-id="${esc(b.id)}" data-pid="${esc(p.id)}" aria-label="Skoða mynd"><img src="${esc(photoSrc(p.tid||p.id))}" alt="Mynd ${k}" loading="lazy"></button>`).join("");
   const up=k=>S.assets?`<label class="addph" id="up-${esc(b.id)}-${k}">+ Mynd<input type="file" accept="image/*" multiple data-up="${esc(b.id)}" data-kind="${k}" hidden></label>`:"";
   return `<article class="job st-${esc(b.status||"bokad")}" id="job-${esc(b.id)}">
-   <div class="jobhead"><span class="time">${esc(b.time||"—")}</span>${b.plate?`<span class="plate">${esc(b.plate)}</span>`:""}<span class="who">${esc(b.customerName||"Óþekktur")}</span><span class="muted">${esc(b.model||"")}</span><span class="sp"></span>
+   <div class="jobhead"><span class="time">${esc(b.time||"—")}</span>${b.plate?`<span class="plate">${esc(b.plate)}</span>`:""}<span class="who">${esc(b.customerName||"Óþekktur")}</span><span class="muted">${esc(b.model||"")}</span>${carPill(b)}<span class="sp"></span>
     <div class="seg" role="group" aria-label="Staða">${["bokad","vinnsla","klart","skilad"].map(s=>`<button type="button" class="${(b.status||"bokad")===s?"on":""}" data-act="setstatus" data-id="${esc(b.id)}" data-s="${s}">${STATUSES[s]}</button>`).join("")}</div>${b.statusBy&&b.status!=="bokad"?`<span class="hint">${esc(STATUSES[b.status]||"")}: ${esc(b.statusBy)}${b.statusAt?" kl. "+new Date(b.statusAt).toTimeString().slice(0,5):""}</span>`:""}</div>
    ${workLine(b)}
    <div class="jobgrid">
@@ -468,6 +473,7 @@ function job(b){
       ${b.notes?`<dt>Athugasemd</dt><dd>${esc(b.notes)}</dd>`:""}
       ${c.notes?`<dt>Um viðskiptavin</dt><dd>${esc(c.notes)}</dd>`:""}
       <dt>Verð</dt><dd><b class="price">${kr(b.price)}</b></dd>
+      <dt>Staðfesting</dt><dd>${b.confirmSentAt?`Send ${nice(iso(new Date(b.confirmSentAt)))} kl. ${hhmm(b.confirmSentAt)} · <button type="button" class="lnkbtn" data-act="sendconf" data-id="${esc(b.id)}">Senda aftur</button>`:`<button type="button" class="btn small" data-act="sendconf" data-id="${esc(b.id)}">Senda staðfestingu</button>`}</dd>
      </dl>
      <div class="actions"><span class="sp"></span><button type="button" class="btn small" data-act="edit" data-id="${esc(b.id)}">Breyta bókun</button></div>
     </div>
@@ -479,6 +485,7 @@ function job(b){
       <div class="f"><label for="kmout-${esc(b.id)}">Km við skil</label><input id="kmout-${esc(b.id)}" inputmode="numeric" data-bid="${esc(b.id)}" data-bf="kmOut" value="${esc(b.kmOut||"")}"></div>
       ${b.pickup?`<div class="f full"><label for="where-${esc(b.id)}">Hvar er bíllinn?</label><input id="where-${esc(b.id)}" data-bid="${esc(b.id)}" data-bf="where" value="${esc(b.where||"")}" placeholder="t.d. Hótel Borg, bílastæði B, lykill í móttöku"></div>`:""}
       <div class="f full"><span class="lbl" id="kst-${esc(b.id)}">Lyklar eru</span><div class="seg" role="group" aria-labelledby="kst-${esc(b.id)}">${Object.entries(KEYST).map(([k,v])=>`<button type="button" class="${b.keyStatus===k?"on":""}" data-act="keystat" data-id="${esc(b.id)}" data-s="${k}">${v}</button>`).join("")}</div></div>
+      <div class="f full"><span class="lbl" id="cst-${esc(b.id)}">Bíllinn er</span><div class="seg" role="group" aria-labelledby="cst-${esc(b.id)}">${Object.entries(CARST).map(([k,v])=>`<button type="button" class="${b.carStatus===k?"on":""}" data-act="carstat" data-id="${esc(b.id)}" data-s="${k}">${v}</button>`).join("")}</div>${b.carStatus==="okkur"&&b.carBy?`<span class="hint">Kominn til okkar: ${esc(b.carBy)}${b.carAt?" kl. "+hhmm(b.carAt):""}</span>`:""}</div>
       <div class="f full"><label for="keys-${esc(b.id)}">Um lyklana</label><input id="keys-${esc(b.id)}" data-bid="${esc(b.id)}" data-bf="keys" value="${esc(b.keys||"")}" placeholder="t.d. 2 lyklar, skilið í lyklabox"></div></div>
      <label class="lbl" for="dmg-${esc(b.id)}">Ástand og tjón við sókn</label><textarea id="dmg-${esc(b.id)}" data-bid="${esc(b.id)}" data-bf="damage" placeholder="t.d. rispa á afturstuðara hægra megin, steinkast í framrúðu">${esc(b.damage||"")}</textarea>
      <span class="lbl">Myndir fyrir</span><div class="thumbs">${ph("fyrir")}${up("fyrir")}</div>
@@ -488,6 +495,8 @@ function job(b){
    </div>${prevVisits(b)}</article>`;
 }
 const KEYST={eigandi:"Hjá eiganda",okkur:"Hjá okkur",skilad:"Skilað"};
+const CARST={eigandi:"Hjá eiganda",okkur:"Kominn til okkar",skilad:"Skilaður"};
+const carPill=b=>b.carStatus==="okkur"?'<span class="pill ok">Kominn</span>':"";
 /* who is on the car and how long it took */
 function workLine(b){
   const ws=b.workers||[],est=hoursOf(b)*60,avg=carAvg(b.plate,b.id),parts=[];
@@ -543,6 +552,74 @@ async function saveTime(){
   if(m<1||m>24*60){showErr("Skráðu tíma á milli 1 mínútu og 24 klst.");return}
   $("savebtn").disabled=true;
   try{await S.db.doc("bookings/"+openTime.id).update({workMin:m,workMinManual:true,workMinDeleted:false});toast("Tími vistaður: "+fmtMin(m));$("dlg").close()}catch(e){showErr(failMsg(e));$("savebtn").disabled=false}
+}
+
+/* ---------- booking confirmation email + calendar file ---------- */
+const DEF_CONF={subj:"Bókun staðfest – Bespoke Detail, {dagur} kl. {tími}",body:"Sæl/l {nafn},\n\ntakk fyrir bókunina. Hér eru upplýsingarnar:\n\nTími: {dagur} kl. {tími}\nBíll: {bíll}\nÞjónusta: {þjónusta}\n{sótt}\nVerð: {verð} (með VSK)\n\nVið hringjum að morgni dags til að staðfesta hvar bíllinn er.\nÍ viðhenginu er dagatalsskrá sem þú getur bætt við dagatalið þitt.\n\nKveðja,\nBespoke Detail"};
+const confTpl=()=>{const m=S.settings.messages||{};return{subj:m.confirmSubject||DEF_CONF.subj,body:m.confirm||DEF_CONF.body}};
+function confFields(b){
+  const c=custById(b.customerId)||{},d=parse(b.date),co=S.settings.company||{};
+  const where=b.where||b.address;
+  return{nafn:(b.customerName||c.name||"").split(" ")[0]||"",dagur:DAYSL[wd(b.date)].toLowerCase()+" "+d.getDate()+". "+MON[d.getMonth()],tími:b.time||"",
+    bíll:[b.plate,b.model].filter(Boolean).join(" – ")||"—",þjónusta:svcName(b.service)+((b.extras||[]).length?" + "+b.extras.map(x=>x.name).join(", "):""),
+    sótt:b.pickup?"Við sækjum bílinn"+(where?": "+where:" – við hringjum og fáum staðsetningu"):"Þú kemur með bílinn til okkar"+(co.address?": "+co.address:""),verð:kr(b.price)};
+}
+const fillTpl=(t,f)=>t.replace(/\{(nafn|dagur|tími|bíll|þjónusta|sótt|verð)\}/g,(_,k)=>f[k]??"");
+function icsFor(b){
+  const [y,mo,da]=b.date.split("-").map(Number),[hh,mm]=(b.time||"09:00").split(":").map(Number);
+  const start=new Date(Date.UTC(y,mo-1,da,hh,mm)),end=new Date(start.getTime()+Math.max(0.5,hoursOf(b))*36e5);
+  const z=t=>t.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
+  const f=confFields(b);
+  /* Iceland is UTC all year, so times are written in UTC */
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bespoke Detail//IS","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+    "UID:"+b.id+"@bespoke-detail","DTSTAMP:"+z(new Date()),"DTSTART:"+z(start),"DTEND:"+z(end),
+    "SUMMARY:"+e("Bespoke Detail – "+svcName(b.service)+(b.plate?" ("+b.plate+")":"")),
+    "LOCATION:"+e(b.pickup?(b.where||b.address||""):((S.settings.company||{}).address||"")),
+    "DESCRIPTION:"+e(f.sótt+"\nBíll: "+f.bíll+"\nVerð: "+f.verð),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e("Bespoke Detail á morgun"),"TRIGGER:-P1D","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+const isPhone=()=>{try{return matchMedia("(pointer:coarse)").matches}catch(e){return false}};
+function openConfirmSend(id,fallback,afterBooking){
+  const b=S.bookings.find(x=>x.id===id)||fallback;if(!b)return;
+  const c=custById(b.customerId)||{},t=confTpl(),f=confFields(b);
+  openConfirmSend.b=b;
+  $("frm2").innerHTML=`<h2>Senda staðfestingu?</h2>
+   <p style="margin:0">${afterBooking?"Bókunin er vistuð. ":""}Til <b>${esc(b.customerName||c.name||"")}</b> · ${esc(f.dagur)} kl. ${esc(f.tími)}</p>
+   <div class="f"><label for="cf_email">Netfang</label><input id="cf_email" type="email" inputmode="email" value="${esc(c.email||"")}" placeholder="netfang@dæmi.is"></div>
+   <p class="hint" style="margin:0">Fyrirsögn: ${esc(fillTpl(t.subj,f))}</p>
+   <p class="hint" style="margin:0">${isPhone()?"Í símanum opnast deilivalmynd: veldu Mail eða Gmail. Netfangið er afritað, svo þú límir það í „Til“. Dagatalsskráin fylgir sjálfkrafa.":"Pósturinn opnast tilbúinn í póstforritinu þínu og dagatalsskráin (.ics) vistast í Downloads. Dragðu hana inn í póstinn og sendu."}</p>
+   <p class="err" id="cferr" hidden></p>
+   <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="confno">${afterBooking?"Ekki núna":"Hætta við"}</button><button type="button" class="btn primary" data-act="confyes">Senda</button></div>`;
+  $("dlg2").showModal();
+}
+async function doConfirmSend(){
+  const b=openConfirmSend.b;if(!b)return;
+  const email=$("cf_email").value.trim(),err=$("cferr");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="Skráðu gilt netfang.";err.hidden=false;return}
+  const t=confTpl(),f=confFields(b),subj=fillTpl(t.subj,f),body=fillTpl(t.body,f),ics=icsFor(b),fname="bokun-"+b.date+".ics";
+  let sent=false;
+  if(isPhone()&&navigator.share){
+    let file=null;try{file=new File([ics],fname,{type:"text/calendar"})}catch(e){}
+    try{navigator.clipboard&&navigator.clipboard.writeText(email).catch(()=>{})}catch(e){}
+    try{
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:subj,text:body});
+      else await navigator.share({title:subj,text:body});
+      sent=true;
+    }catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  if(!sent){
+    await saveFile(fname,ics);
+    const a=document.createElement("a");a.href="mailto:"+encodeURIComponent(email)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);a.target="_top";document.body.appendChild(a);a.click();a.remove();
+    sent=true;
+  }
+  $("dlg2").close();
+  try{
+    const c=custById(b.customerId);if(c&&c.email!==email)await S.db.doc("customers/"+c.id).update({email});
+    await S.db.doc("bookings/"+b.id).update({confirmSentAt:Date.now(),confirmBy:who()});
+    toast("Staðfesting skráð sem send");
+  }catch(e){toast(failMsg(e))}
 }
 
 /* ---------- áskrift call reminders ---------- */
@@ -612,7 +689,7 @@ function card(b){
   return `<button class="bk st-${esc(b.status||"bokad")}" data-act="edit" data-id="${esc(b.id)}">
     <span class="row"><span class="time">${esc(b.time||"—")}</span>${b.plate?`<span class="plate">${esc(b.plate)}</span>`:""}</span>
     <span class="who">${esc(b.customerName||"Óþekktur")}</span>
-    <span class="meta"><span class="pill svc-${esc(b.service)}">${esc(svcName(b.service))}</span>${(b.extras||[]).length?`<span class="pill">+${b.extras.length}</span>`:""}${b.pickup?'<span class="pill">Sótt</span>':""}${planPill(b)}</span>
+    <span class="meta"><span class="pill svc-${esc(b.service)}">${esc(svcName(b.service))}</span>${(b.extras||[]).length?`<span class="pill">+${b.extras.length}</span>`:""}${b.pickup?'<span class="pill">Sótt</span>':""}${carPill(b)}${planPill(b)}</span>
     ${(b.workers||[]).length?`<span class="status">${b.workers.map(esc).join(" + ")}</span>`:""}
     <span class="row"><span class="status">${STATUSES[b.status]||"Bókað"}</span><span class="price ${b.paid?"":"unpaid"}">${kr(b.price)}${b.paid?" ✓":""}</span></span>
   </button>`;
@@ -845,7 +922,7 @@ function openCallInfo(id){
 /* ---------- settings ---------- */
 function renderSettings(){
   const st=S.settings,pr=st.prices,du=st.durations,d=st.discounts;
-  const grid=(pre,obj,step,ph)=>`<div class="prices"><span></span><span class="h">${SIZES.small}</span><span class="h">${SIZES.big}</span>${Object.keys(SERVICES).map(k=>`<span><b>${SERVICES[k].name}</b></span><input id="${pre}_${k}_small" type="number" inputmode="decimal" step="${step}" min="0" value="${obj[k]?.small||""}" placeholder="${ph}" aria-label="${SERVICES[k].name} lítill"><input id="${pre}_${k}_big" type="number" inputmode="decimal" step="${step}" min="0" value="${obj[k]?.big||""}" placeholder="${ph}" aria-label="${SERVICES[k].name} stór">`).join("")}</div>`;
+  const grid=(pre,obj,step,ph)=>`<div class="prices p3"><span></span>${Object.values(SIZES).map(n=>`<span class="h">${n}</span>`).join("")}${Object.keys(SERVICES).map(k=>`<span><b>${SERVICES[k].name}</b></span>${Object.keys(SIZES).map(z=>`<input id="${pre}_${k}_${z}" type="number" inputmode="decimal" step="${step}" min="0" value="${(pre==="p"?priceFor(k,z):durFor(k,z))||""}" placeholder="${ph}" aria-label="${SERVICES[k].name} ${SIZES[z]}">`).join("")}`).join("")}</div>`;
   return `<form id="setform" class="stack" novalidate>
    <div class="grid2"><div class="panel"><h3>Verðskrá</h3><p class="hint" style="margin:0">Verðið fyllist sjálfkrafa inn í nýjar bókanir. Þú getur alltaf breytt verði á einstakri bókun.</p>${grid("p",pr,100,"kr.")}</div>
    <div class="panel"><h3>Áætlaður vinnutími (klst)</h3><p class="hint" style="margin:0">Notað til að sýna hversu fullur hver dagur er.</p>${grid("t",du,0.5,"klst")}<div class="prices"><span><b>Vinnustundir á dag</b><br><span class="hint">allt starfsfólk samtals, t.d. 2 × 8 = 16</span></span><input id="dayhours" type="number" step="0.5" min="1" max="200" value="${st.dayHours}"><span class="hint">klst</span></div></div></div>
@@ -853,6 +930,9 @@ function renderSettings(){
    <div class="panel"><h3>Afsláttur á endurteknum bókunum</h3><div class="prices">${["4","6","8"].map(w=>`<span><b>Á ${w} vikna fresti</b></span><input id="d_${w}" type="number" min="0" max="50" value="${d[w]}" aria-label="Afsláttur ${w} vikur"><span class="hint">%</span>`).join("")}</div><p class="hint" style="margin:0">Afslátturinn reiknast á grunnverð, ekki aukaþjónustu.</p></div></div>
    <div class="panel"><h3>Gátlistar</h3><p class="hint" style="margin:0">Eitt atriði í línu. Birtist á verkspjaldi hvers bíls undir „Í dag“.</p><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${Object.keys(SERVICES).map(k=>`<div class="f"><label for="cl_${k}">${SERVICES[k].name}</label><textarea id="cl_${k}" rows="10">${esc((st.checklists[k]||[]).join("\n"))}</textarea></div>`).join("")}</div></div>
    <div class="panel"><h3>Starfsfólk</h3><p class="hint" style="margin:0">Vistast sjálfkrafa. Eitt nafn í línu. Hakað er við þessi nöfn þegar bíll fer Í vinnslu, og þau birtast þegar spurt er „Hver ert þú?“. Nýtt nafn sem er skrifað þegar byrjað er á bíl bætist líka sjálfkrafa hér við. Það er líka alltaf hægt að skrifa nafn sem er ekki á listanum.</p><div class="f"><label for="st_staff">Nöfn</label><textarea id="st_staff" rows="5" placeholder="Siggi&#10;Kata">${esc(staffList().join("\n"))}</textarea></div></div>
+   <div class="panel"><h3>Staðfestingarpóstur</h3><p class="hint" style="margin:0">Þetta er textinn sem fer til viðskiptavinar þegar ýtt er á „Senda staðfestingu“. Þú mátt nota: {nafn} {dagur} {tími} {bíll} {þjónusta} {sótt} {verð}. Dagatalsskrá með áminningu daginn áður fylgir.</p>
+    <div class="f"><label for="st_csubj">Fyrirsögn</label><input id="st_csubj" value="${esc(confTpl().subj)}"></div>
+    <div class="f"><label for="st_cbody">Texti</label><textarea id="st_cbody" rows="12">${esc(confTpl().body)}</textarea></div></div>
    <div class="actions"><button class="btn primary" type="submit">Vista stillingar</button></div>
    <div class="panel"><h3>Afrit af gögnum</h3>${backupAge()>7?`<div class="banner">${S.meta.lastBackup?`Síðasta afrit var tekið fyrir ${backupAge()} dögum.`:"Ekkert afrit hefur verið tekið."} Taktu afrit og geymdu það á öruggum stað, t.d. í iCloud eða Google Drive.</div>`:`<p style="margin:0">Síðasta afrit: ${dmy(iso(new Date(S.meta.lastBackup)))}.</p>`}<p class="hint" style="margin:0">Sækir allar bókanir, viðskiptavini, áskriftir, kostnað og stillingar í eina skrá. Gott að taka afrit reglulega${S.canImport?", og til að flytja gögn inn úr eldri útgáfu":", og þannig flytur þú gögnin yfir á vefsíðuna"}. Myndir fylgja ekki með.</p>
     <div class="actions">${S.downloads?'<button type="button" class="btn" data-act="exportjson">Sækja afrit</button>':""}${S.canImport?'<label class="btn">Flytja inn afrit<input type="file" accept=".json,application/json" id="importfile" hidden></label>':""}</div></div>
@@ -890,6 +970,7 @@ function openBooking(b,date,preset){
    <div class="f full"><label for="f_cust">Viðskiptavinur</label><select id="f_cust"><option value="__new"${x.customerId?"":" selected"}>+ Nýr viðskiptavinur</option>${custOpts}</select></div>
    <div class="f" data-new><label for="f_name">Nafn</label><input id="f_name" autocomplete="off"></div>
    <div class="f" data-new><label for="f_phone">Sími</label><input id="f_phone" inputmode="tel" autocomplete="off"></div>
+   <div class="f full" data-new><label for="f_email">Netfang <span class="muted">(fyrir staðfestingu)</span></label><input id="f_email" type="email" inputmode="email" autocomplete="off"></div>
    <div class="f full" id="carchips" hidden></div>
    <div class="f"><label for="f_plate">Bílnúmer</label><input id="f_plate" list="platelist" value="${esc(x.plate||"")}" placeholder="t.d. AB123" autocomplete="off" style="font-family:var(--mono);text-transform:uppercase"><datalist id="platelist"></datalist></div>
    <div class="f"><label for="f_model">Tegund</label><input id="f_model" value="${esc(x.model||"")}" placeholder="t.d. Range Rover Sport"></div>
@@ -965,7 +1046,7 @@ async function saveBooking(){
     let name;
     if(cid==="__new"){
       name=v("f_name");const ref=S.db.collection("customers").doc();
-      await ref.set({name,phone:v("f_phone"),email:"",address:addr,notes:"",cars:plate?[{plate,model,size}]:[],createdAt:Date.now()});cid=ref.id;
+      await ref.set({name,phone:v("f_phone"),email:v("f_email"),address:addr,notes:"",cars:plate?[{plate,model,size}]:[],createdAt:Date.now()});cid=ref.id;
     }else{
       const c=custById(cid);name=c?c.name:"";
       if(c){const upd={};const cars=(c.cars||[]).map(x=>({...x}));
@@ -996,8 +1077,10 @@ async function saveBooking(){
         await pref.set({customerId:cid,customerName:name,...planFields,interval:rep,discount:+S.settings.discounts[rep]||0,startDate:body.date,active:true,createdAt:Date.now()});
         planId=pref.id;const cd=addDays(body.date,(rep-1)*7);msg=cd<=TODAY?"Bókað og áskrift skráð. Áminning um að hringja er komin á Í dag":`Bókað og áskrift skráð. Áminning um að hringja kemur ${nice(cd)}`;
       }
-      await S.db.collection("bookings").add({...body,planId,createdBy:who(),createdAt:Date.now()});
+      const nref=await S.db.collection("bookings").add({...body,planId,createdBy:who(),createdAt:Date.now()});
       toast(msg);
+      const cu=custById(cid);
+      if(nref&&nref.id&&!(cu&&cu.noConfirm)){$("dlg").close();setTimeout(()=>openConfirmSend(nref.id,{...body,planId,id:nref.id},true),250);return}
     }
     $("dlg").close();
   }catch(e){showErr(failMsg(e));$("savebtn").disabled=false}
@@ -1015,6 +1098,7 @@ function openCustomer(c){
    <div class="f"><label for="c_phone">Sími</label><input id="c_phone" inputmode="tel" value="${esc(c?.phone||"")}"></div>
    <div class="f"><label for="c_email">Netfang</label><input id="c_email" type="email" value="${esc(c?.email||"")}"></div>
    <div class="f"><label for="c_addr">Heimilisfang</label><input id="c_addr" value="${esc(c?.address||"")}"></div>
+   <div class="f full"><label class="check"><input id="c_noconf" type="checkbox"${c?.noConfirm?" checked":""}> Ekki senda staðfestingar á þennan viðskiptavin</label></div>
    <div class="f"><label for="c_kt">Kennitala <span class="muted">(fyrir kvittanir, valfrjálst)</span></label><input id="c_kt" inputmode="numeric" value="${esc(c?.kt||"")}"></div>
    <div class="f full"><span class="lbl">Bílar · ${(c?.cars||[]).length||"enginn enn"}</span><div class="cars" id="carrows">${((c?.cars||[]).length?c.cars:[{}]).map(carRow).join("")}</div><div><button type="button" class="btn small" data-act="addcar">+ Bæta við bíl</button></div></div>
    <div class="f full"><label for="c_notes">Athugasemdir</label><textarea id="c_notes" placeholder="t.d. kóði að hliði, vill ekki ilm í bílinn">${esc(c?.notes||"")}</textarea></div>
@@ -1033,7 +1117,7 @@ async function saveCustomer(){
   const other=S.customers.find(o=>o.id!==editCust?.id&&(o.cars||[]).some(x=>cars.some(y=>y.plate===x.plate)));
   if(other&&!saveCustomer.ok){saveCustomer.ok=true;showErr("Athugaðu: eitt bílnúmerið er líka skráð á "+other.name+". Smelltu aftur á Vista til að halda áfram.");return}
   saveCustomer.ok=false;
-  const body={name,phone:$("c_phone").value.trim(),email:$("c_email").value.trim(),address:$("c_addr").value.trim(),kt:$("c_kt").value.trim(),notes:$("c_notes").value.trim(),cars};
+  const body={name,phone:$("c_phone").value.trim(),email:$("c_email").value.trim(),address:$("c_addr").value.trim(),kt:$("c_kt").value.trim(),notes:$("c_notes").value.trim(),noConfirm:$("c_noconf").checked,cars};
   $("savebtn").disabled=true;
   try{
     if(editCust){await S.db.doc("customers/"+editCust.id).update(body);
@@ -1275,6 +1359,8 @@ document.addEventListener("click",async e=>{
     const go=()=>{const u={status:s2,statusBy:who(),statusAt:Date.now()};
       if(s2==="vinnsla"&&bk&&!bk.startedAt)u.startedAt=Date.now();
       if(s2==="skilad"&&bk&&bk.keyStatus==="okkur")u.keyStatus="skilad";
+      if(s2==="vinnsla"&&bk&&bk.carStatus!=="okkur"&&bk.carStatus!=="skilad"){u.carStatus="okkur";u.carBy=bk.carBy||who()||workersOf(bk)[0]||"";u.carAt=bk.carAt||Date.now()}
+      if(s2==="skilad"&&bk)u.carStatus="skilad";
       if((s2==="klart"||s2==="skilad")&&bk&&!bk.doneBy)u.doneBy=who()||workersOf(bk)[0]||"";
       /* the clock stops at Klárt; Skilað only fills it in if Klárt was skipped. A time edited or deleted by hand is left alone */
       if(bk&&bk.startedAt&&!bk.workMinManual&&!bk.workMinDeleted&&(s2==="klart"||(s2==="skilad"&&bk.workMin==null)))u.workMin=Math.max(1,Math.round((Date.now()-bk.startedAt)/60000));
@@ -1290,6 +1376,10 @@ document.addEventListener("click",async e=>{
   else if(a==="editsupply")openSupply(S.supplies.find(x=>x.id===id));
   else if(a==="bought"){const x=S.supplies.find(s=>s.id===id);if(x)openBought(x)}
   else if(a==="opened")markOpened(id);
+  else if(a==="carstat"){const bk=S.bookings.find(x=>x.id===id);if(bk){const off=bk.carStatus===t.dataset.s,u={carStatus:off?"":t.dataset.s};if(!off&&t.dataset.s==="okkur"){u.carBy=who()||workersOf(bk)[0]||"";u.carAt=Date.now()}upd(id,u,"Bíllinn er: "+(off?"ekki skráð":CARST[t.dataset.s]))}}
+  else if(a==="sendconf"){openConfirmSend(id)}
+  else if(a==="confno"){$("dlg2").close()}
+  else if(a==="confyes"){doConfirmSend()}
   else if(a==="keystat"){const bk=S.bookings.find(x=>x.id===id);if(bk)upd(id,{keyStatus:bk.keyStatus===t.dataset.s?"":t.dataset.s},"Lyklar: "+(bk.keyStatus===t.dataset.s?"ekki skráð":KEYST[t.dataset.s]))}
   else if(a==="supcat"){t.parentNode.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",x===t);x.setAttribute("aria-checked",x===t)})}
   else if(a==="askdelsup"){t.hidden=true;t.nextElementSibling.hidden=false}
@@ -1367,13 +1457,13 @@ document.addEventListener("submit",async e=>{
   if(e.target.id!=="setform")return;e.preventDefault();
   if(!S.db){toast("Gagnageymslan er ekki tengd.");return}
   const num=id=>+$(id).value||0;
-  const prices={},durations={};Object.keys(SERVICES).forEach(k=>{prices[k]={small:num("p_"+k+"_small"),big:num("p_"+k+"_big")};durations[k]={small:num("t_"+k+"_small"),big:num("t_"+k+"_big")}});
+  const prices={},durations={};Object.keys(SERVICES).forEach(k=>{prices[k]={};durations[k]={};Object.keys(SIZES).forEach(z=>{prices[k][z]=num("p_"+k+"_"+z);durations[k][z]=num("t_"+k+"_"+z)})});
   const discounts={};["4","6","8"].forEach(w=>discounts[w]=Math.max(0,Math.min(50,num("d_"+w))));
   const extras=$("s_extras").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[,;]\s*([\d.\s]+)\s*(kr\.?)?$/i);return m?{name:m[1].trim(),price:+m[2].replace(/[.\s]/g,"")||0}:{name:l.replace(/[,;\s]+$/,""),price:0}}).filter(x=>x.name);
   const checklists={};Object.keys(SERVICES).forEach(k=>checklists[k]=$("cl_"+k).value.split("\n").map(l=>l.trim()).filter(Boolean));
   const company=S.settings.company||{},staff=[...new Set($("st_staff").value.split("\n").map(x=>x.trim()).filter(Boolean))];
   const oldPrices=S.settings.prices;
-  try{document.activeElement&&document.activeElement.blur();await S.db.doc("settings/main").set({prices,durations,dayHours:Math.max(1,num("dayhours")||8),discounts,extras,checklists,company,staff,messages:S.settings.messages||{},updatedAt:Date.now()});dirtyForm=null;toast("Stillingar vistaðar");render()}catch(err){toast(failMsg(err));return}
+  try{document.activeElement&&document.activeElement.blur();await S.db.doc("settings/main").set({prices,durations,dayHours:Math.max(1,num("dayhours")||8),discounts,extras,checklists,company,staff,messages:{...(S.settings.messages||{}),confirmSubject:$("st_csubj").value.trim()||null,confirm:$("st_cbody").value.trim()||null},updatedAt:Date.now()});dirtyForm=null;toast("Stillingar vistaðar");render()}catch(err){toast(failMsg(err));return}
   /* price list changed: offer to move existing áskriftir to the new prices */
   const changed=S.plans.filter(p=>p.active&&((oldPrices[p.service]||{})[p.size]||0)!==((prices[p.service]||{})[p.size]||0)).map(p=>{const base=(prices[p.service]||{})[p.size]||0;return{p,np:round100(base*(1-(+p.discount||0)/100))+sum(p.extras||[],x=>x.price)}}).filter(x=>x.np!==(+x.p.price||0));
   if(changed.length)ask("Uppfæra verð á áskriftum?",`${changed.length} ${changed.length===1?"áskrift er":"áskriftir eru"} á gamla verðinu (${changed.slice(0,4).map(x=>x.p.customerName+": "+kr(x.p.price)+" → "+kr(x.np)).join(", ")}${changed.length>4?" …":""}). Ef þú velur nei halda þær gamla verðinu.`,"Já, uppfæra",async()=>{for(const x of changed)await S.db.doc("plans/"+x.p.id).update({price:x.np});toast("Verð uppfært á "+changed.length+" áskriftum")});
@@ -1501,7 +1591,7 @@ saveFile=async(name,data)=>{
 };
 
 /* new version notice: compares this page's version with the one on the server */
-const APP_VERSION="v-20261124-153034";
+const APP_VERSION="v-20261124-154449";
 function showUpdate(){
   if($("updbar"))return;
   const d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
@@ -1559,7 +1649,7 @@ async function boot(session){
   if(booted)return;booted=true;UID=session.user.id;
   $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;
   banner.hidden=false;banner.textContent="Sæki gögn…";
-  try{await loadAll()}catch(e){banner.textContent="Ekki tókst að sækja gögn. Athugaðu nettenginguna og endurhlaðið síðunni.";booted=false;return}
+  try{await loadAll()}catch(e){const m=(e&&(e.message||e.details||e.hint||e.code))||"";banner.textContent="Ekki tókst að sækja gögn."+(/permission|denied|42501/i.test(m)?" Gagnagrunninn vantar aðgangsheimildir: keyrðu setup.sql aftur í Supabase (SQL Editor).":/does not exist|42P01|PGRST20/i.test(m)?" Gagnataflan er ekki til: keyrðu setup.sql í Supabase (SQL Editor).":" Athugaðu nettenginguna og endurhlaðið síðunni.")+(m?" (Villa: "+m+")":"");booted=false;return}
   banner.hidden=true;
   S.db=db;S.assets=assets;S.downloads=true;S.canImport=true;S.askName=true;S.windowed=true;
   let got=0;const cols=[["bookings","bookings"],["customers","customers"],["plans","plans"],["expenses","expenses"],["supplies","supplies"],["trash","trash"]];
