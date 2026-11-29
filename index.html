@@ -355,7 +355,7 @@ const DEFAULTS={
   prices:{hrad:{small:0,big:0},detail:{small:38700,mid:43700,big:48700},solu:{small:0,big:0}},
   durations:{hrad:{small:1,big:1.5},detail:{small:3,mid:3.5,big:4},solu:{small:4,big:5}},
   dayHours:8,
-  discounts:{"4":15,"6":10,"8":5},
+  discounts:{"4":10},
   extras:[],
   messages:{pickup:"Góðan daginn {nafn}, ég kem og sæki bílinn ({bíll}) kl. {tími}. Kveðja, Bespoke Detail",ready:"Sæl/l {nafn}, bíllinn ({bíll}) er tilbúinn og skínandi hreinn. Kveðja, Bespoke Detail"},
   company:{name:"Bespoke Detail",kt:"",vsk:"",address:"",phone:"",email:"",bank:""},
@@ -447,7 +447,7 @@ function renderStats(){
    <div class="stat"><span class="k">Í dag</span><span class="v">${todayList.length} ${todayList.length===1?"bíll":"bílar"}</span><span class="s">${hrs(load)} af ${hrs(S.settings.dayHours)} klst${next?" · næsti kl. "+esc(next.time||"—"):""}${calls?` · <b style="color:var(--gold)">${calls} ${calls===1?"símtal":"símtöl"}</b>`:""}${low?` · <b style="color:var(--warn)">${low} ${low===1?"efni":"efni"} að klárast</b>`:""}</span></div>
    <div class="stat"><span class="k">Þessi vika</span><span class="v">${kr(sum(wk,b=>b.price))}</span><span class="s">${wk.length} bókanir · vika ${isoWeek(TODAY)}</span></div>
    <div class="stat"><span class="k">Til innheimtu</span><span class="v" style="color:${unpaid.length?"var(--warn)":"inherit"}">${kr(sum(unpaid,b=>b.price))}</span><span class="s">${unpaid.length} ${unpaid.length===1?"bíll kláraður":"bílar kláraðir"}, ekki rukkað</span></div>
-   <div class="stat"><span class="k">Virkar áskriftir</span><span class="v">${plans.length}</span><span class="s">${plans.length?["4","6","8"].map(w=>plans.filter(p=>String(p.interval)===w).length+"× "+w+" vikna").join(" · "):"Engin enn"}</span></div>`;
+   <div class="stat"><span class="k">Virkar áskriftir</span><span class="v">${plans.length}</span><span class="s">${plans.length?"á 4 vikna fresti":"Engin enn"}</span></div>`;
 }
 
 /* ---------- today (job cards) ---------- */
@@ -731,8 +731,8 @@ function renderCustomers(){
 function renderPlans(){
   const list=[...S.plans].sort((a,b)=>(b.active-a.active)||(a.customerName||"").localeCompare(b.customerName||"","is"));
   const d=S.settings.discounts;
-  let h=`<div class="panel"><div class="bar"><h2>Áskriftir</h2><span class="sp"></span><span class="hint">Afsláttur: 4 vikur ${d["4"]}% · 6 vikur ${d["6"]}% · 8 vikur ${d["8"]}%</span></div>`;
-  if(!list.length)return h+`<div class="empty"><b>Engar áskriftir enn.</b> Veldu „Endurtaka“ þegar þú skráir bókun til að setja bíl á 4, 6 eða 8 vikna fresti. Viku áður en kemur að næsta skipti birtist áminning um að hringja í viðskiptavininn og bóka.</div></div>`;
+  let h=`<div class="panel"><div class="bar"><h2>Áskriftir</h2><span class="sp"></span><span class="hint">Á 4 vikna fresti · ${d["4"]}% afsláttur</span></div>`;
+  if(!list.length)return h+`<div class="empty"><b>Engar áskriftir enn.</b> Veldu „Endurtaka“ þegar þú skráir bókun til að setja bíl á 4 vikna fresti. Viku áður en kemur að næsta skipti birtist áminning um að hringja í viðskiptavininn og bóka.</div></div>`;
   h+=`<div class="tablewrap"><table><thead><tr><th>Viðskiptavinur</th><th>Bíll</th><th>Þjónusta</th><th>Tíðni</th><th class="num">Verð</th><th>Síðasta / næsta heimsókn</th><th>Hringja</th><th></th></tr></thead><tbody>`;
   list.forEach(p=>{
     const x=planInfo(p);
@@ -927,7 +927,7 @@ function renderSettings(){
    <div class="grid2"><div class="panel"><h3>Verðskrá</h3><p class="hint" style="margin:0">Verðið fyllist sjálfkrafa inn í nýjar bókanir. Þú getur alltaf breytt verði á einstakri bókun.</p>${grid("p",pr,100,"kr.")}</div>
    <div class="panel"><h3>Áætlaður vinnutími (klst)</h3><p class="hint" style="margin:0">Notað til að sýna hversu fullur hver dagur er.</p>${grid("t",du,0.5,"klst")}<div class="prices"><span><b>Vinnustundir á dag</b><br><span class="hint">allt starfsfólk samtals, t.d. 2 × 8 = 16</span></span><input id="dayhours" type="number" step="0.5" min="1" max="200" value="${st.dayHours}"><span class="hint">klst</span></div></div></div>
    <div class="grid2"><div class="panel"><h3>Aukaþjónusta</h3><div class="f"><label for="s_extras">Ein lína fyrir hverja: nafn, verð</label><textarea id="s_extras" rows="5" style="font-family:var(--mono)" placeholder="Járnhreinsun, 6000&#10;Leðurmeðferð, 9900">${esc(st.extras.map(x=>x.name+(x.price?", "+x.price:"")).join("\n"))}</textarea></div>${st.extras.some(x=>!x.price)?'<span class="hint over">Verð vantar á einhverja aukaþjónustu.</span>':""}</div>
-   <div class="panel"><h3>Afsláttur á endurteknum bókunum</h3><div class="prices">${["4","6","8"].map(w=>`<span><b>Á ${w} vikna fresti</b></span><input id="d_${w}" type="number" min="0" max="50" value="${d[w]}" aria-label="Afsláttur ${w} vikur"><span class="hint">%</span>`).join("")}</div><p class="hint" style="margin:0">Afslátturinn reiknast á grunnverð, ekki aukaþjónustu.</p></div></div>
+   <div class="panel"><h3>Afsláttur í áskrift</h3><div class="prices">${["4"].map(w=>`<span><b>Á ${w} vikna fresti</b></span><input id="d_${w}" type="number" min="0" max="50" value="${d[w]}" aria-label="Afsláttur ${w} vikur"><span class="hint">%</span>`).join("")}</div><p class="hint" style="margin:0">Afslátturinn reiknast á grunnverð, ekki aukaþjónustu.</p></div></div>
    <div class="panel"><h3>Gátlistar</h3><p class="hint" style="margin:0">Eitt atriði í línu. Birtist á verkspjaldi hvers bíls undir „Í dag“.</p><div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${Object.keys(SERVICES).map(k=>`<div class="f"><label for="cl_${k}">${SERVICES[k].name}</label><textarea id="cl_${k}" rows="10">${esc((st.checklists[k]||[]).join("\n"))}</textarea></div>`).join("")}</div></div>
    <div class="panel"><h3>Starfsfólk</h3><p class="hint" style="margin:0">Vistast sjálfkrafa. Eitt nafn í línu. Hakað er við þessi nöfn þegar bíll fer Í vinnslu, og þau birtast þegar spurt er „Hver ert þú?“. Nýtt nafn sem er skrifað þegar byrjað er á bíl bætist líka sjálfkrafa hér við. Það er líka alltaf hægt að skrifa nafn sem er ekki á listanum.</p><div class="f"><label for="st_staff">Nöfn</label><textarea id="st_staff" rows="5" placeholder="Siggi&#10;Kata">${esc(staffList().join("\n"))}</textarea></div></div>
    <div class="panel"><h3>Staðfestingarpóstur</h3><p class="hint" style="margin:0">Þetta er textinn sem fer til viðskiptavinar þegar ýtt er á „Senda staðfestingu“. Þú mátt nota: {nafn} {dagur} {tími} {bíll} {þjónusta} {sótt} {verð}. Dagatalsskrá með áminningu daginn áður fylgir.</p>
@@ -982,7 +982,7 @@ function openBooking(b,date,preset){
    <div class="f full"><span class="hint" id="loadhint"></span><span class="hint" id="carhint"></span></div>
    <div class="f full"><label class="check"><input id="f_pickup" type="checkbox"${x.pickup?" checked":""}> Sótt og skilað</label></div>
    <div class="f full" id="addrwrap"><label for="f_addr">Heimilisfang fyrir sótt/skilað</label><input id="f_addr" value="${esc(x.address||"")}"></div>
-   ${b?"":`<div class="f full"><label for="f_repeat">Endurtaka</label><select id="f_repeat"><option value="0">Nei, stök bókun</option>${["4","6","8"].map(w=>`<option value="${w}">Á ${w} vikna fresti (−${S.settings.discounts[w]}%)</option>`).join("")}</select><span class="planhint" id="planhint"></span></div>`}
+   ${b?"":`<div class="f full"><label for="f_repeat">Endurtaka</label><select id="f_repeat"><option value="0">Nei, stök bókun</option>${["4"].map(w=>`<option value="${w}">Á ${w} vikna fresti (−${S.settings.discounts[w]}%)</option>`).join("")}</select><span class="planhint" id="planhint"></span></div>`}
    <div class="f"><label for="f_price">Verð (kr.)</label><input id="f_price" type="number" inputmode="numeric" step="100" min="0" value="${x.price??""}"><span class="hint" id="pricehint"></span></div>
    <div class="f"><label for="f_status">Staða</label><select id="f_status">${Object.keys(STATUSES).map(k=>`<option value="${k}"${k===(x.status||"bokad")?" selected":""}>${STATUSES[k]}</option>`).join("")}</select></div>
    <div class="f full"><label class="check"><input id="f_paid" type="checkbox"${x.paid?" checked":""}> Rukkað <span class="muted">(merkt af skrifstofu)</span></label></div>
@@ -1458,7 +1458,7 @@ document.addEventListener("submit",async e=>{
   if(!S.db){toast("Gagnageymslan er ekki tengd.");return}
   const num=id=>+$(id).value||0;
   const prices={},durations={};Object.keys(SERVICES).forEach(k=>{prices[k]={};durations[k]={};Object.keys(SIZES).forEach(z=>{prices[k][z]=num("p_"+k+"_"+z);durations[k][z]=num("t_"+k+"_"+z)})});
-  const discounts={};["4","6","8"].forEach(w=>discounts[w]=Math.max(0,Math.min(50,num("d_"+w))));
+  const discounts={};["4"].forEach(w=>discounts[w]=Math.max(0,Math.min(50,num("d_"+w))));
   const extras=$("s_extras").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[,;]\s*([\d.\s]+)\s*(kr\.?)?$/i);return m?{name:m[1].trim(),price:+m[2].replace(/[.\s]/g,"")||0}:{name:l.replace(/[,;\s]+$/,""),price:0}}).filter(x=>x.name);
   const checklists={};Object.keys(SERVICES).forEach(k=>checklists[k]=$("cl_"+k).value.split("\n").map(l=>l.trim()).filter(Boolean));
   const company=S.settings.company||{},staff=[...new Set($("st_staff").value.split("\n").map(x=>x.trim()).filter(Boolean))];
@@ -1591,7 +1591,7 @@ saveFile=async(name,data)=>{
 };
 
 /* new version notice: compares this page's version with the one on the server */
-const APP_VERSION="v-20261124-154449";
+const APP_VERSION="v-20261129-180610";
 function showUpdate(){
   if($("updbar"))return;
   const d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
@@ -1655,7 +1655,7 @@ async function boot(session){
   let got=0;const cols=[["bookings","bookings"],["customers","customers"],["plans","plans"],["expenses","expenses"],["supplies","supplies"],["trash","trash"]];
   db.doc("settings/meta").onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};dataRender()});
   cols.forEach(([col,key])=>{let first=true;db.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;if(++got>=cols.length)S.ready=true}dataRender()})});
-  db.doc("settings/main").onSnapshot(s=>{const d=s.exists?s.data():null;S.settings=d?{...DEFAULTS,...d,prices:{...DEFAULTS.prices,...d.prices},durations:{...DEFAULTS.durations,...(d.durations||{})},discounts:{...DEFAULTS.discounts,...d.discounts},extras:d.extras||DEFAULTS.extras,messages:{...DEFAULTS.messages,...(d.messages||{})},checklists:{...DEFAULTS.checklists,...(d.checklists||{})}}:DEFAULTS;dataRender()});
+  db.doc("settings/main").onSnapshot(s=>{const d=s.exists?s.data():null;S.settings=d?{...DEFAULTS,...d,prices:{...DEFAULTS.prices,...d.prices},durations:{...DEFAULTS.durations,...(d.durations||{})},discounts:d.discounts&&("6" in d.discounts||"8" in d.discounts)?{...DEFAULTS.discounts}:{...DEFAULTS.discounts,...d.discounts},extras:d.extras||DEFAULTS.extras,messages:{...DEFAULTS.messages,...(d.messages||{})},checklists:{...DEFAULTS.checklists,...(d.checklists||{})}}:DEFAULTS;dataRender()});
   /* live updates from your other devices */
   try{sb.channel("docs-"+UID).on("postgres_changes",{event:"*",schema:"public",table:"docs"},p=>{
     if(p.eventType==="DELETE"){if(p.old&&p.old.collection)local(p.old.collection,p.old.id,null)}
