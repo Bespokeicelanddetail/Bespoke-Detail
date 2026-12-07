@@ -110,6 +110,9 @@ h3{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:16px;ma
 dialog.confirm{width:min(440px,calc(100vw - 32px))}
 .callcard{background:var(--gold-soft);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .callcard.late{border-left-color:var(--bad)}
+.reqcard{background:var(--surface,var(--card,transparent));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.reqcard .jobhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bklink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bklink code{font-family:var(--mono);font-size:13px;background:var(--sunk);padding:6px 8px;border-radius:6px;word-break:break-all;flex:1 1 260px}
 .bk.call{background:var(--gold-soft);border-left-color:var(--gold)}
 .bk.call.late{border-left-color:var(--bad)}
 .bk.call .time{color:var(--gold)}
@@ -336,6 +339,8 @@ dialog::backdrop{background:rgba(8,14,18,.45)}
   <ol><li>Ýttu á <b>Í vinnslu</b> þegar þú byrjar og hakaðu við <b>hver tekur bílinn</b>. Það mega vera fleiri en einn. Klukkan fer af stað.</li><li>Skráðu <b>hvar bíllinn er</b> þegar þú hringir, og hvar <b>lyklarnir</b> eru (hjá eiganda, hjá okkur, skilað). Merktu <b>Bíllinn er: Kominn til okkar</b> þegar þú sækir hann, þá vita hin að þau þurfa ekki að leita.</li><li>Skráðu <b>km við sókn</b> og <b>ástand og tjón</b> áður en þú snertir bílinn.</li><li>Taktu <b>myndir fyrir</b>, sérstaklega af rispum og dældum.</li><li>Hakaðu við <b>gátlistann</b> jafnóðum.</li><li>Taktu <b>myndir eftir</b>, skráðu km við skil og ýttu á <b>Klárt</b>. Þá stoppar klukkan.</li><li>Ýttu á <b>Skilað</b> þegar viðskiptavinurinn er kominn með bílinn.</li></ol>
   <p>Þurftir þú að hoppa frá? Ýttu á <b>Breyta</b> við tímann og skráðu réttan tíma, eða <b>Eyða</b> ef hann á ekki að teljast með.</p>
   <p>„Fyrri heimsóknir“ neðst á spjaldinu sýnir myndir og tjón frá síðustu skiptum, svo þú sérð hvað var þegar til staðar.</p>
+  <h3>Beiðnir af vefnum</h3>
+  <p>Þegar viðskiptavinur sendir beiðni á bókunarsíðunni birtist gult spjald efst á <b>Í dag</b>. Ýttu á <b>Samþykkja…</b>: bókunarformið opnast útfyllt. Athugaðu stærð, verð og tíma og ýttu á <b>Bóka og samþykkja</b>. Þá býðst þér að senda staðfestingarpóst. <b>Hafna</b> eyðir beiðninni; hringdu í viðkomandi ef þú vilt bjóða annan tíma.</p>
   <h3>Hringja í áskriftir</h3>
   <p>Gul spjöld merkt <b>Hringja</b> birtast viku áður en bíll í áskrift á að koma. Hringdu, ýttu á <b>Bóka tíma</b> og veldu dag. Svari enginn, ýttu á <b>Fresta</b>.</p>
   <h3>Efni</h3>
@@ -403,7 +408,7 @@ let fetchAudit=null;
 /* history beyond what is loaded (the website loads the last 12 months; this page has everything) */
 let ensureFrom=null,customerHistory=null,searchOld=null,fetchOldPhotos=null,fetchEverything=null;
 const VAT=24,vatOf=(gross,rate)=>gross*rate/(100+rate);
-const S={canImport:false,db:null,assets:null,downloads:null,ready:false,bookings:[],customers:[],plans:[],expenses:[],supplies:[],trash:[],meta:{},settings:DEFAULTS,vatFrom:null,tab:"idag",day:TODAY,week:mondayOf(TODAY),month:ym(TODAY),q:""};
+const S={canImport:false,db:null,assets:null,downloads:null,ready:false,requests:[],booking:{},bookings:[],customers:[],plans:[],expenses:[],supplies:[],trash:[],meta:{},settings:DEFAULTS,vatFrom:null,tab:"idag",day:TODAY,week:mondayOf(TODAY),month:ym(TODAY),q:""};
 try{const h=location.hash.slice(1);if(["idag","dagskra","vidskiptavinir","askriftir","tekjur","efni","stillingar"].includes(h))S.tab=h}catch(e){}
 
 const vatPeriodOf=m=>{const[y,mm]=m.split("-").map(Number);return y+"-"+pad(mm%2?mm:mm-1)};
@@ -448,6 +453,7 @@ function renderStats(){
   const plans=S.plans.filter(p=>p.active);
   const next=todayList.find(b=>b.status==="bokad");
   const calls=callsFor(TODAY).length,low=lowSupplies().length;
+  const it=document.querySelector('.tab[data-tab="idag"]'),rq=S.requests.length;if(it)it.innerHTML="Í dag"+(rq?` <span class="pill gold" aria-label="${rq} nýjar beiðnir">${rq}</span>`:"");
   const et=document.querySelector('.tab[data-tab="efni"]');if(et)et.innerHTML="Efni"+(low?` <span class="pill warn">${low}</span>`:"");
   const sTab=document.querySelector('.tab[data-tab="stillingar"]');if(sTab)sTab.innerHTML=isStaff()?'<span class="lg">Verðskrá og aðgangur</span><span class="sm">Meira</span>':'<span class="lg">Verðskrá og stillingar</span><span class="sm">Stillingar</span>'+(S.ready&&S.db&&backupAge()>7?' <span class="pill warn">!</span>':"");
   const rTab=document.querySelector('.tab[data-tab="tekjur"]');if(rTab)rTab.hidden=!canBill();if(rTab)rTab.innerHTML=isStaff()?'<span class="lg">Til innheimtu</span><span class="sm">Innheimta</span>':'<span class="lg">Tekjur og kostnaður</span><span class="sm">Tekjur</span>';
@@ -695,6 +701,66 @@ function openSnooze(id){
   openDlg();
 }
 
+/* ---------- requests from the booking page (bespokedetail.is) ---------- */
+const BOOKING_URL="https://bespokedetail.is/";
+const reqById=id=>S.requests.find(r=>r.id===id);
+const digits=s=>String(s||"").replace(/\D/g,"");
+/* the same person may already be a customer: match on kennitala, then phone, then licence plate */
+function reqCustomer(r){
+  const kt=digits(r.kt),ph=digits(r.phone).slice(-7),pl=normPlate(r.plate||"");
+  return (kt.length===10&&S.customers.find(c=>digits(c.kt)===kt))
+    ||(ph.length===7&&S.customers.find(c=>digits(c.phone).slice(-7)===ph))
+    ||(pl&&S.customers.find(c=>(c.cars||[]).some(x=>normPlate(x.plate||"")===pl)))||null;
+}
+function reqCard(r){
+  const c=reqCustomer(r),dayN=S.bookings.filter(b=>b.date===r.date&&live(b)).length;
+  const ago=r.createdAt?Math.max(0,Math.round((Date.now()-r.createdAt)/60e3)):null;
+  const agoTxt=ago==null?"":ago<60?`fyrir ${ago} mín.`:ago<1440?`fyrir ${Math.round(ago/60)} klst.`:`fyrir ${Math.round(ago/1440)} dögum`;
+  return `<article class="reqcard">
+   <div class="jobhead"><span class="pill gold">Beiðni</span>${r.test?'<span class="pill warn">PRUFA</span>':""}${r.lang==="en"?'<span class="pill">Á ensku</span>':""}${r.plate?`<span class="plate">${esc(r.plate)}</span>`:""}<span class="who">${esc(r.name)}</span><span class="muted">${esc(r.model||"")}</span><span class="sp"></span><span class="hint">${esc(agoTxt)}</span></div>
+   <dl class="kv"><dt>Óskar eftir</dt><dd><b>${r.date?niceLong(r.date):"—"} kl. ${esc((r.time||"").replace(/^0/,""))}</b> · ${dayN?`${dayN} ${dayN===1?"bíll":"bílar"} bókaðir þann dag`:"enginn annar bíll þann dag"}</dd>
+    <dt>Þjónusta</dt><dd>Alþrif · ${esc(SIZES[r.size]||r.size||"")} · ${kr(r.price)}</dd>
+    <dt>Sími</dt><dd>${r.phone?`<span class="sel">${esc(r.phone)}</span> · <a href="tel:${esc(String(r.phone).replace(/[^\d+]/g,""))}">hringja</a>`:"—"}</dd>
+    <dt>Netfang</dt><dd>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:"—"}</dd>
+    <dt>Kennitala</dt><dd>${r.kt?esc(r.kt.slice(0,6)+"-"+r.kt.slice(6)):r.noKt?'<span class="muted">Engin (erlendur)</span>':"—"}</dd>
+    <dt>Sækja</dt><dd>${esc(r.address||"—")}</dd>
+    ${r.notes?`<dt>Athugasemd</dt><dd>${esc(r.notes)}</dd>`:""}
+    <dt>Viðskiptavinur</dt><dd>${c?`Þekktur: <b>${esc(c.name)}</b>`:'<span class="muted">Nýr viðskiptavinur</span>'}</dd></dl>
+   <div class="actions"><button type="button" class="btn small primary" data-act="reqok" data-id="${esc(r.id)}">Samþykkja…</button><button type="button" class="btn small danger" data-act="reqno" data-id="${esc(r.id)}">Hafna</button></div></article>`;
+}
+let fromReq=null;
+/* accept: open the normal booking form filled from the request, so size, price and time can be checked before booking */
+function acceptRequest(id){
+  const r=reqById(id);if(!r)return;
+  const c=reqCustomer(r);
+  openBooking(null,r.date,{customerId:c?c.id:undefined,plate:normPlate(r.plate||""),model:r.model||"",size:r.size||"small",service:"detail",time:r.time||"09:00",pickup:true,address:r.address||"",notes:r.notes||""});
+  fromReq=r;
+  if(!c){$("f_name").value=r.name||"";$("f_phone").value=r.phone||"";$("f_email").value=r.email||""}
+  const bar=$("frm").querySelector(".bar");if(bar)bar.insertAdjacentHTML("beforeend",`<span class="pill gold">Úr beiðni af vefnum</span>${r.test?'<span class="pill warn">PRUFA</span>':""}`);
+  $("savebtn").textContent="Bóka og samþykkja";
+}
+function rejectRequest(id){
+  const r=reqById(id);if(!r)return;
+  ask("Hafna beiðni?",`Beiðni frá ${r.name||""}${r.plate?" ("+r.plate+")":""} verður eytt. Láttu viðkomandi vita í síma eða tölvupósti ef þú vilt bjóða annan tíma.`,"Hafna og eyða",async()=>{
+    await S.db.doc("requests/"+id).delete();toast("Beiðni hafnað")});
+}
+const newKey=()=>{const a=new Uint8Array(12);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256));return [...a].map(x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join("")};
+async function saveBookingSettings(patch){
+  const cur=S.booking||{};
+  const next={open:!!cur.open,phone:cur.phone||"",email:cur.email||"",testKey:cur.testKey||newKey(),...patch};
+  await S.db.doc("settings/booking").set(next);
+}
+function bookingPanel(){
+  const b=S.booking||{},set=!!b.testKey,link=set?BOOKING_URL+"?prufa="+b.testKey:"";
+  return `<div class="panel"><h3>Bókunarsíða · ${b.open?'<span class="pill ok">Opin</span>':'<span class="pill">Lokuð</span>'}</h3>
+   <p class="hint" style="margin:0">Á ${esc(BOOKING_URL.replace(/^https:\/\//,"").replace(/\/$/,""))} geta viðskiptavinir sent beiðni um alþrif. Beiðnir birtast efst á „Í dag“ og þið samþykkið eða hafnið þeim. Verð alþrifa á síðunni kemur úr línunni <b>Detail þrif</b> í verðskránni hér að neðan.</p>
+   <label class="check"><input type="checkbox" id="bk_open"${b.open?" checked":""}> <b>Opið fyrir bókanir</b> <span class="muted">${b.open?"Allir sem opna síðuna geta sent beiðni.":"Síðan segir „Opnum fljótlega“. Enginn getur sent beiðni nema með prufuhlekknum."}</span></label>
+   <div class="grid2"><div class="f"><label for="bk_phone">Sími á síðunni</label><input id="bk_phone" inputmode="tel" value="${esc(b.phone||"")}" placeholder="t.d. 780 7000"><span class="hint">Birtist sem „Þarftu tíma í dag? Hringdu“. Autt = falið.</span></div>
+    <div class="f"><label for="bk_email">Netfang á síðunni</label><input id="bk_email" type="email" value="${esc(b.email||"")}" placeholder="bokun@bespokedetail.is"><span class="hint">Autt = falið.</span></div></div>
+   <div class="actions"><button type="button" class="btn" data-act="bksave">Vista síma og netfang</button></div>
+   <div class="f"><span class="lbl">Prufuhlekkur</span>${set?`<div class="bklink"><code>${esc(link)}</code><button type="button" class="btn small" data-act="bkcopy">Afrita</button><button type="button" class="btn small" data-act="bknewkey">Nýr hlekkur</button></div><span class="hint">Opnar formið þótt síðan sé lokuð. Beiðnir þaðan eru merktar PRUFA. Deildu honum bara með starfsfólki. „Nýr hlekkur“ gerir þann gamla ógildan.</span>`:`<div class="actions" style="margin:0"><button type="button" class="btn small" data-act="bknewkey">Búa til prufuhlekk</button></div>`}</div></div>`;
+}
+
 /* earlier visits of the same car: damage notes and photos, for "that scratch was already there" */
 function prevVisits(b){
   if(!b.plate)return"";
@@ -707,10 +773,12 @@ function renderToday(){
   const load=dayLoad(d),cap=S.settings.dayHours,dt=parse(d),calls=callsFor(d);
   const left=list.filter(b=>b.status==="bokad"||b.status==="vinnsla").length;
   let h=`<div class="stack"><div class="bar"><button class="iconbtn" data-act="prevd" aria-label="Fyrri dagur">‹</button><button class="iconbtn" data-act="nextd" aria-label="Næsti dagur">›</button><h2>${d===TODAY?"Í dag · ":d===addDays(TODAY,1)?"Á morgun · ":""}${DAYSL[wd(d)]} ${dt.getDate()}. ${MON[dt.getMonth()]}</h2><span class="sp"></span>${d!==TODAY?'<button class="btn small" data-act="today">Í dag</button>':""}<button class="btn small" data-act="addon" data-date="${d}">+ Bóka á þennan dag</button></div>`;
+  const reqs=[...S.requests].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  if(S.ready&&reqs.length)h+=`<h3>Beiðnir af vefnum · ${reqs.length}</h3>${reqs.map(reqCard).join("")}`;
   if(S.ready&&calls.length)h+=`<h3>Hringja og bóka · ${calls.length}</h3>${calls.map(callCard).join("")}${list.length?"<h3>Bílar</h3>":""}`;
   if(!S.ready)h+=`<div class="empty">Sæki bókanir…</div>`;
   else if(!list.length)h+=`<div class="empty"><b>Engir bílar á dagskrá ${d===TODAY?"í dag":"þennan dag"}.</b> Hér birtist verkspjald fyrir hvern bíl með gátlista, myndum og tjónaskráningu.</div>`;
-  else{if(load>cap)h+=`<div class="banner">Dagurinn er yfirbókaður: ${hrs(load)} klst af vinnu en ${hrs(cap)} klst í boði.</div>`;
+  else{
     if(!left&&d<=TODAY)h+=`<div class="empty" style="border-style:solid"><b>Allir bílar dagsins kláraðir.</b></div>`;
     h+=list.map(job).join("")}
   return h+"</div>";
@@ -967,6 +1035,7 @@ function renderSettings(){
   const st=S.settings,pr=st.prices,du=st.durations,d=st.discounts;
   const grid=(pre,obj,step,ph)=>`<div class="prices p3"><span></span>${Object.values(SIZES).map(n=>`<span class="h">${n}</span>`).join("")}${Object.keys(SERVICES).map(k=>`<span><b>${SERVICES[k].name}</b></span>${Object.keys(SIZES).map(z=>`<input id="${pre}_${k}_${z}" type="number" inputmode="decimal" step="${step}" min="0" value="${(pre==="p"?priceFor(k,z):durFor(k,z))||""}" placeholder="${ph}" aria-label="${SERVICES[k].name} ${SIZES[z]}">`).join("")}`).join("")}</div>`;
   return `<form id="setform" class="stack" novalidate>
+   ${bookingPanel()}
    <div class="grid2"><div class="panel"><h3>Verðskrá</h3><p class="hint" style="margin:0">Verðið fyllist sjálfkrafa inn í nýjar bókanir. Þú getur alltaf breytt verði á einstakri bókun.</p>${grid("p",pr,100,"kr.")}</div>
    <div class="panel"><h3>Áætlaður vinnutími (klst)</h3><p class="hint" style="margin:0">Notað til að áætla tíma á hvern bíl og í dagatalsboðum.</p>${grid("t",du,0.5,"klst")}</div></div>
    <div class="grid2"><div class="panel"><h3>Aukaþjónusta</h3><div class="f"><label for="s_extras">Ein lína fyrir hverja: nafn, verð</label><textarea id="s_extras" rows="5" style="font-family:var(--mono)" placeholder="Járnhreinsun, 6000&#10;Leðurmeðferð, 9900">${esc(st.extras.map(x=>x.name+(x.price?", "+x.price:"")).join("\n"))}</textarea></div>${st.extras.some(x=>!x.price)?'<span class="hint over">Verð vantar á einhverja aukaþjónustu.</span>':""}</div>
@@ -1004,7 +1073,7 @@ document.addEventListener("focusout",()=>{if(renderPending)setTimeout(()=>{if(re
 /* ---------- booking dialog ---------- */
 let edit=null,priceDirty=false,priceFromPlan=false,pickupTouched=false,formPlan=null,repeatOk="0";
 function openBooking(b,date,preset){
-  edit=b||null;priceFromPlan=!b&&!!(preset&&preset.price!=null);priceDirty=!!b||priceFromPlan;pickupTouched=!!b;formPlan=null;repeatOk="0";
+  edit=b||null;fromReq=null;priceFromPlan=!b&&!!(preset&&preset.price!=null);priceDirty=!!b||priceFromPlan;pickupTouched=!!b;formPlan=null;repeatOk="0";
   const x=b||{date:date||TODAY,time:"09:00",service:"detail",size:"small",status:"bokad",pickup:true,paid:false,...(preset||{})};
   const chosen=(x.extras||[]).map(e=>e.name);
   const extras=[...S.settings.extras];(x.extras||[]).forEach(e=>{if(!extras.some(s=>s.name===e.name))extras.push(e)});
@@ -1091,7 +1160,7 @@ async function saveBooking(){
     let name;
     if(cid==="__new"){
       name=v("f_name");const ref=S.db.collection("customers").doc();
-      await ref.set({name,phone:v("f_phone"),email:v("f_email"),address:addr,notes:"",cars:plate?[{plate,model,size}]:[],createdAt:Date.now()});cid=ref.id;
+      await ref.set({name,phone:v("f_phone"),email:v("f_email"),address:addr,notes:"",cars:plate?[{plate,model,size}]:[],...(fromReq&&fromReq.kt?{kt:fromReq.kt}:{}),createdAt:Date.now()});cid=ref.id;
     }else{
       const c=custById(cid);name=c?c.name:"";
       if(c){const upd={};const cars=(c.cars||[]).map(x=>({...x}));
@@ -1099,6 +1168,7 @@ async function saveBooking(){
           if(i<0){cars.push({plate,model,size});upd.cars=cars}
           else if((model&&cars[i].model!==model)||cars[i].size!==size){cars[i]={...cars[i],plate,model:model||cars[i].model,size};upd.cars=cars}}
         if(addr&&!c.address)upd.address=addr;
+        if(fromReq){if(fromReq.kt&&!c.kt)upd.kt=fromReq.kt;if(fromReq.email&&!c.email)upd.email=fromReq.email;if(fromReq.phone&&!c.phone)upd.phone=fromReq.phone}
         if(Object.keys(upd).length)await S.db.doc("customers/"+cid).update(upd)}
     }
     const svc=v("f_service");
@@ -1123,7 +1193,9 @@ async function saveBooking(){
         await pref.set({customerId:cid,customerName:name,...planFields,interval:rep,discount:+S.settings.discounts[rep]||0,startDate:body.date,active:true,createdAt:Date.now()});
         planId=pref.id;const cd=addDays(body.date,(rep-1)*7);msg=cd<=TODAY?"Bókað og áskrift skráð. Áminning um að hringja er komin á Í dag":`Bókað og áskrift skráð. Áminning um að hringja kemur ${nice(cd)}`;
       }
-      const nref=await S.db.collection("bookings").add({...body,planId,createdBy:who(),createdAt:Date.now()});
+      const req=fromReq;
+      const nref=await S.db.collection("bookings").add({...body,planId,createdBy:who(),createdAt:Date.now(),...(req?{fromWeb:true}:{})});
+      if(req){fromReq=null;try{await S.db.doc("requests/"+req.id).delete()}catch(e){}msg="Beiðni samþykkt og bókuð"}
       toast(msg);
       const cu=custById(cid);
       if(nref&&nref.id&&!(cu&&cu.noConfirm)){$("dlg").close();setTimeout(()=>openConfirmSend(nref.id,{...body,planId,id:nref.id},true),250);return}
@@ -1369,12 +1441,24 @@ const dmy=s=>{const[y,m,d]=s.split("-");return d+"."+m+"."+y};
 
 /* ---------- events ---------- */
 async function upd(id,data,msg){try{await S.db.doc("bookings/"+id).update(data);if(msg)toast(msg)}catch(e){toast(failMsg(e))}}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="bk_open")return;
+  const on=e.target.checked,el=e.target;
+  const go=async()=>{el.disabled=true;try{await saveBookingSettings({open:on});toast(on?"Bókunarsíðan er opin":"Bókunarsíðunni lokað");render()}catch(err){el.checked=!on;toast(failMsg(err))}el.disabled=false};
+  if(on){el.checked=false;ask("Opna bókunarsíðuna?","Allir sem opna síðuna geta þá sent beiðni um tíma. Gakktu úr skugga um að skilmálar og persónuverndarstefna séu tilbúin.","Opna",async()=>{el.checked=true;await go()})}
+  else await go();
+});
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-act],[data-tab]");if(!t)return;
   if(t.dataset.tab){dirtyForm=null;S.tab=t.dataset.tab;try{history.replaceState(null,"","#"+S.tab)}catch(_){}render();return}
   const a=t.dataset.act,id=t.dataset.id;
   if(a==="new")openBooking(null,S.tab==="idag"?S.day:TODAY);
   else if(a==="addon")openBooking(null,t.dataset.date);
+  else if(a==="reqok")acceptRequest(id);
+  else if(a==="reqno")rejectRequest(id);
+  else if(a==="bksave"){const ph=$("bk_phone").value.trim(),em=$("bk_email").value.trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("Netfangið er ekki gilt.");return}t.disabled=true;try{await saveBookingSettings({phone:ph,email:em});toast("Vistað")}catch(err){toast(failMsg(err))}t.disabled=false}
+  else if(a==="bknewkey"){t.disabled=true;try{await saveBookingSettings({testKey:newKey()});toast("Nýr prufuhlekkur búinn til");render()}catch(err){toast(failMsg(err));t.disabled=false}}
+  else if(a==="bkcopy"){const l=BOOKING_URL+"?prufa="+(S.booking.testKey||"");try{await navigator.clipboard.writeText(l);toast("Hlekkur afritaður")}catch(err){toast("Ekki tókst að afrita. Merktu hlekkinn og afritaðu.")}}
   else if(a==="edit")openBooking(S.bookings.find(b=>b.id===id));
   else if(a==="prevw"){S.week=addDays(S.week,-7);if(ensureFrom)await ensureFrom(S.week);render()}
   else if(a==="nextw"){S.week=addDays(S.week,7);render()}
@@ -1523,7 +1607,7 @@ document.addEventListener("submit",async e=>{
 const CONFIG=Object.assign({url:"PASTE_SUPABASE_PROJECT_URL",key:"PASTE_SUPABASE_ANON_KEY"},window.ELITE_CONFIG||{});
 /* tolerate a URL pasted with /rest/v1/ or a trailing slash */
 CONFIG.url=String(CONFIG.url).trim().replace(/\/(rest|auth|storage)\/v1\/?$/,"").replace(/\/+$/,"");CONFIG.key=String(CONFIG.key).trim();
-const BUCKET="photos",COLS=["bookings","customers","plans","expenses","supplies","trash","settings"];
+const BUCKET="photos",COLS=["bookings","customers","plans","expenses","supplies","trash","settings","requests"];
 const configured=!/^PASTE_/.test(CONFIG.url)&&!/^PASTE_/.test(CONFIG.key);
 const sb=configured&&window.supabase?window.supabase.createClient(CONFIG.url,CONFIG.key):null;
 let UID=null,COMPANY=null,booted=false;
@@ -1645,7 +1729,7 @@ saveFile=async(name,data)=>{
 };
 
 /* new version notice: compares this page's version with the one on the server */
-const APP_VERSION="v-20261204-211244";
+const APP_VERSION="v-20261207-140000";
 function showUpdate(){
   if($("updbar"))return;
   const d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
@@ -1711,7 +1795,8 @@ async function boot(session){
   try{await loadAll()}catch(e){const m=(e&&(e.message||e.details||e.hint||e.code))||"";banner.textContent="Ekki tókst að sækja gögn."+(/permission|denied|42501/i.test(m)?" Gagnagrunninn vantar aðgangsheimildir: keyrðu setup.sql aftur í Supabase (SQL Editor).":/does not exist|42P01|PGRST20/i.test(m)?" Gagnataflan er ekki til: keyrðu setup.sql í Supabase (SQL Editor).":" Athugaðu nettenginguna og endurhlaðið síðunni.")+(m?" (Villa: "+m+")":"");booted=false;return}
   banner.hidden=true;
   S.db=db;S.assets=assets;S.downloads=true;S.canImport=true;S.askName=true;S.windowed=true;
-  let got=0;const cols=[["bookings","bookings"],["customers","customers"],["plans","plans"],["expenses","expenses"],["supplies","supplies"],["trash","trash"]];
+  let got=0;const cols=[["bookings","bookings"],["customers","customers"],["plans","plans"],["expenses","expenses"],["supplies","supplies"],["trash","trash"],["requests","requests"]];
+  db.doc("settings/booking").onSnapshot(s=>{S.booking=s.exists?{...s.data()}:{};dataRender()});
   db.doc("settings/meta").onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};dataRender()});
   cols.forEach(([col,key])=>{let first=true;db.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;if(++got>=cols.length)S.ready=true}dataRender()})});
   db.doc("settings/main").onSnapshot(s=>{const d=s.exists?s.data():null;S.settings=d?{...DEFAULTS,...d,prices:{...DEFAULTS.prices,...d.prices},durations:{...DEFAULTS.durations,...(d.durations||{})},discounts:d.discounts&&("6" in d.discounts||"8" in d.discounts)?{...DEFAULTS.discounts}:{...DEFAULTS.discounts,...d.discounts},extras:d.extras||DEFAULTS.extras,messages:{...DEFAULTS.messages,...(d.messages||{})},checklists:{...DEFAULTS.checklists,...(d.checklists||{})}}:DEFAULTS;dataRender()});
